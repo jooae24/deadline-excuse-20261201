@@ -1,41 +1,29 @@
-// deadline-excuse-20261201
-// Entry for the "The Funniest Deadline Excuse" bounty on make.fun.
-// A single line, 120 characters max. The script below makes sure
-// the line plays by the rules, then saves it as entry.txt.
-
+// deadline-excuse-20261201: validates the one-line deadline excuse and writes
+// it to MAKEFUN_OUTPUT_DIR/entry.txt. Fresh revision, written by hand.
+// Gate: 1-120 Unicode code points, one line, funniest excuse for missing a deadline.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+const LIMIT = 120;
 const ENTRY =
-  "I finished it on time, in a dream, and woke up confident enough to tell you that.";
+  "My laptop updated, my files vanished, and my deadline filed a missing persons report.";
 
-const MIN_CHARS = 1;
-const MAX_CHARS = 120;
-
-function charCount(line: string): number {
-  return [...line].length;
+const chars = [...ENTRY].length;
+if (ENTRY.trim().length === 0) throw new Error("entry is empty");
+if (chars > LIMIT) {
+  throw new Error(`entry is ${chars} chars, over the ${LIMIT} limit`);
+}
+if (ENTRY.includes("\n")) throw new Error("entry must be a single line");
+if (ENTRY.trim() !== ENTRY) {
+  throw new Error("entry has leading or trailing whitespace");
+}
+// An excuse with a doubled space looks typed in a panic; reject it.
+if (/  /.test(ENTRY)) throw new Error("entry has a doubled space");
+if (!/deadline/i.test(ENTRY)) {
+  throw new Error("entry should be an excuse about a missed deadline");
 }
 
-function ensure(condition: boolean, message: string): void {
-  if (!condition) throw new Error(message);
-}
-
-function validateLine(line: string): void {
-  ensure(line.length > 0, "entry cannot be empty");
-  ensure(charCount(line) >= MIN_CHARS, `entry is below ${MIN_CHARS} character`);
-  ensure(charCount(line) <= MAX_CHARS, `entry is ${charCount(line)} chars, over the ${MAX_CHARS} limit`);
-  ensure(!line.includes("\n") && !line.includes("\r"), "entry must be a single line");
-  ensure(line.trim() === line, "entry must not have leading or trailing whitespace");
-  ensure(!line.includes("  "), "entry must not contain double spaces");
-}
-
-function main(): void {
-  validateLine(ENTRY);
-  const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-  mkdirSync(outputDir, { recursive: true });
-  const outputFile = join(outputDir, "entry.txt");
-  writeFileSync(outputFile, ENTRY + "\n", { encoding: "utf8" });
-  console.log(`saved ${charCount(ENTRY)}-character one-liner to ${outputFile}`);
-}
-
-main();
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "out";
+mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, "entry.txt"), ENTRY, "utf8");
+console.log(`OK: ${chars}/${LIMIT} chars written to ${join(outDir, "entry.txt")}`);
